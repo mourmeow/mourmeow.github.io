@@ -28,8 +28,45 @@ function link(title,url,direction) {
 function references(rows=[]) {
   return rows.length ? '<div class="references">'+rows.map(row=>link(...row)).join('')+'</div>' : '';
 }
+// Нативный lazy может захватить сразу всю короткую страницу.
+// Для крупных изображений с зарезервированным местом оставляем запас в 400 px.
+function loadPhoto(img,priority){
+  if(!img.dataset.load) return;
+  if(priority) img.setAttribute('fetchpriority',priority);
+  img.loading='eager';
+  img.src=img.dataset.load;
+  delete img.dataset.load;
+}
+const nearPage=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(!isIntersecting || !target.isConnected) continue;
+    nearPage.unobserve(target);
+    loadPhoto(target);
+  }
+},{rootMargin:'400px 0px'});
+function preparePhotos(page,focus){
+  nearPage?.disconnect();
+  const photos=page.querySelectorAll('img[data-load]');
+  // При переходе по якорю первым нужен сам раздел, даже если он в конце страницы.
+  if(page===article){
+    const first=(focus || page).querySelector('.cover img, .jacket, .game-mark img, .job-label img, .essay img');
+    if(first?.dataset.load) loadPhoto(first,'high');
+    else if(first?.loading==='lazy'){
+      first.setAttribute('fetchpriority','high');
+      first.loading='eager';
+    }
+  }
+  for(const img of photos){
+    if(!img.dataset.load) continue;
+    if(nearPage) nearPage.observe(img);
+    else {
+      img.src=img.dataset.load; // В старых браузерах остаётся loading="lazy".
+      delete img.dataset.load;
+    }
+  }
+}
 function picture(id,alt='',extra='') {
-  return `<figure class="cover ${extra}" data-drift="0.028"><img src="assets/images/${id}.jpg" alt="${alt}"></figure>`;
+  return `<figure class="cover ${extra}" data-drift="0.028"><img loading="lazy" data-load="assets/images/${id}.jpg" alt="${alt}"></figure>`;
 }
 
 // Затмение и сдвинутые орбиты для «4:12». Центр оставлен под обложку.
@@ -125,7 +162,8 @@ function artwork(book) {
     <use href="#edge-${uid}" stroke="var(--deep)"/>
     <g clip-path="url(#clip-${uid})"><use href="#edge-${uid}" stroke="var(--pale)"/></g>
     </svg>`;
-  return `<div class="art art-${id}" data-art>${scene}<img class="jacket" src="assets/books/${id}.jpg" alt="Обложка книги «${book.title}»"></div>`;
+  const width={recipes:902, stories:853}[id] || 800;
+  return `<div class="art art-${id}" data-art>${scene}<img class="jacket" width="${width}" height="1280" loading="lazy" decoding="async" data-load="assets/books/${id}.jpg" alt="Обложка книги «${book.title}»"></div>`;
 }
 
 function buildHome() {
@@ -142,17 +180,29 @@ function buildHome() {
   $('.menu-head').append($('#top .monogram').cloneNode(true), $('#top nav').cloneNode(true));
   $('.menu-links').innerHTML=navigation.map(id=>`<a href="${routeLink(id)}" data-page="${id}">
     <span class="section-title">${label(id)}</span></a>`).join('');
-  $('.plate').innerHTML=navigation.map(id=>`<img data-photo="${id}" alt="" src="assets/images/${pictures[id]}.jpg" fetchpriority="low">`).join('');
+  $('.plate').innerHTML=navigation.map(id=>`<img data-photo="${id}" alt="" decoding="async">`).join('');
 }
 function currentPage(){
   const page=(article.dataset.section||'home').split('/')[0];
   if(page==='cases'||page==='services') return 'practice';
   return page==='archaeology'?'career':page;
 }
+const narrowMenu=matchMedia('(max-width:760px)');
+narrowMenu.addEventListener('change',()=>{ if(contents.open) plate(currentPage()); });
 function plate(page){
+  if(narrowMenu.matches) return;
   const id=navigation.includes(page)?page:'profile';
   const frame=$('.plate');
+  frame.dataset.requested=id;
   if(frame.dataset.showing===id) return;
+  // Сохраняем прошлый снимок, пока выбранный не готов к переходу.
+  const next=frame.querySelector(`[data-photo="${id}"]`);
+  if(!next.src) next.src='assets/images/'+pictures[id]+'.jpg';
+  if(!next.complete){
+    next.onload=()=>{ if(frame.dataset.requested===id) plate(id); };
+    return;
+  }
+  if(!next.naturalWidth) return;
   // При смене направления начинаем новый переход с текущей видимости
   // всех снимков, чтобы один из них не исчез раньше остальных.
   const fading=frame.getAnimations?.({subtree:true}).filter(t=>t.transitionProperty==='opacity') || [];
@@ -249,7 +299,7 @@ function archiveFigure(item,defer=false) {
   const {id,width,height,links=[]}=item;
   const url='assets/archive/'+id+'.jpg';
   const meme=id==='solana'?`<div class="solana-meme" role="img" aria-label="Женщина кричит «SOLANA DESIGN». Белый кот за столом читает логотип «SO DE LA SI NA GN».">
-    <img src="assets/archive/solana-cat.jpg" alt="">
+    <img ${defer?'data-src':'src'}="assets/archive/solana-cat.jpg" loading="lazy" fetchpriority="low" alt="">
     <span>SOLANA DESIGN</span><span>SO DE LA SI NA GN</span>
   </div>`:'';
   const care=id==='auto-style'?`<button class="plain leather-care" data-experiment="condition" aria-pressed="false">Обработать кондиционером</button>`:'';
@@ -257,7 +307,7 @@ function archiveFigure(item,defer=false) {
     aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}"
     style="left:${100*x/width}%;top:${100*y/height}%;width:${100*w/width}%"></a>`).join('');
   return `<div class="archive-image" style="--ratio:${width/height};--original:${width}px">
-      <img ${defer?'data-src':'src'}="${url}" width="${width}" height="${height}" alt="${escapeHTML(item.alt)}">
+      <img fetchpriority="high" ${defer?'data-src':'src'}="${url}" width="${width}" height="${height}" alt="${escapeHTML(item.alt)}">
       ${hotspots}
     </div>
     <figcaption>
@@ -278,7 +328,7 @@ function archiveThumbnails(era) {
   return `<nav class="archive-gallery" aria-label="${escapeHTML(era.title)}">
     <div class="archive-thumbs">${items.map((item,i)=>
       `<a href="#archaeology/${item.id}" data-exhibit="${item.id}" title="${escapeHTML(item.title)}"
-        ${i===0?'aria-current="true"':''}><img loading="lazy" data-src="assets/archive/${item.id}-thumb.jpg"
+        ${i===0?'aria-current="true"':''}><img loading="lazy" fetchpriority="low" decoding="async" data-src="assets/archive/${item.id}-thumb.jpg"
         alt="${escapeHTML(item.title)}"></a>`).join('')}</div>
     ${pager}
   </nav>`;
@@ -531,7 +581,7 @@ function makeLibrary(s) {
     if(id==='game') return `<section id="volume-game" class="volume game">
       <div class="pair book-spread">
         <div class="game-title">
-          <div class="game-mark"><img src="assets/books/station-game.png" loading="lazy" width="1254" height="1254" alt="Дверь на платформу под жёлтым фонарём"></div>
+          <div class="game-mark"><img data-load="assets/books/station-game.png" loading="lazy" decoding="async" width="1254" height="1254" alt="Дверь на платформу под жёлтым фонарём"></div>
           <div><p class="meta">${b.kind}</p><h3 lang="en">${b.title}</h3></div>
         </div>
         <div class="book-copy">${paragraphs(b.paragraphs)}</div>
@@ -651,6 +701,7 @@ function render(initial=false) {
   const hash=location.hash.slice(1);
   let [route,slug]=hash.split('/');
   if(route==='preview') {
+    nearPage?.disconnect();
     $('.site-footer').dataset.layout='inner';
     highlight('');
     showPreview(slug,hash.split('/')[2],hash);
@@ -706,6 +757,7 @@ function render(initial=false) {
   }
   const el=target && document.getElementById(target);
   const position=route==='career' && window.history?.state?.careerPosition;
+  preparePhotos(home.hidden?article:home,position?document.getElementById(position.job):el);
   if(!position && !el && (!initial || hash)) window.scrollTo(0,0);
   const focusPage=()=>{
     if(position) restoreCareer(position);

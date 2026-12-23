@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f8f6ef">
   <meta name="description" content="Ольга В. Андреева. Карьера, преподавание и практика. Книги, музыка, живопись и журнал.">
   <title>Ольга В. Андреева</title>
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=blue">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=blue">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg?v=blue">
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="content.js" defer></script>
   <script src="journal.js" defer></script>
   <script src="episodica.js" defer></script>
-  <script src="site.js" defer></script>
+  <script src="site.js?v=2" defer></script>
   <script src="motion.js" defer></script>
 </head>
 <body>
@@ -54,19 +54,25 @@
         </div>
         <a class="tile" href="#profile">
           <span class="cover" data-drift="0.032">
-            <span class="crop"><img src="assets/images/olga.jpg" alt="Ольга в чёрном пиджаке и белой рубашке" fetchpriority="high"></span>
+            <span class="crop"><img src="assets/images/olga.jpg" alt="Ольга в чёрном пиджаке и белой рубашке" loading="lazy" fetchpriority="high"></span>
             <span class="teaser" aria-hidden="true">О&nbsp;любопытстве и&nbsp;его последствиях</span>
           </span>
           <span class="caption">Будем знакомы</span>
         </a>
         <a class="tile" href="#career">
           <span class="cover" data-drift="0.056">
-            <span class="crop"><img src="assets/images/career.jpg" alt="Белая винтовая лестница" fetchpriority="high"></span>
+            <span class="crop"><img src="assets/images/career.jpg" alt="Белая винтовая лестница" loading="lazy"></span>
             <span class="teaser" aria-hidden="true">От архитектуры до&nbsp;управления продуктом</span>
           </span>
           <span class="caption">Карьера</span>
         </a>
       </div>
+      <script>
+        // На прямых ссылках скрываем главную до первой отрисовки и загрузки плиток.
+        if (['#home','#main','#top'].includes(location.hash) || (!location.hash && location.hostname !== 'lebureau.andreevaolga.com')) {
+          document.querySelectorAll('.opening img').forEach(img => img.loading = 'eager');
+        } else document.getElementById('home').hidden = true;
+      </script>
       <div class="work-home home-grid">
         <a class="tile" href="#education">
           <span class="cover" data-drift="0.026">
@@ -90,21 +96,21 @@
       <div class="personal-home home-grid">
         <a class="tile two-columns wide" href="#library">
           <span class="cover" data-drift="0.048">
-            <span class="crop"><img src="assets/images/library.jpg" alt="Страницы раскрытой книги" loading="lazy"></span>
+            <span class="crop"><img data-load="assets/images/library.jpg" alt="Страницы раскрытой книги" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="assets/images/library.jpg" alt="Страницы раскрытой книги" loading="lazy"></noscript></span>
             <span class="teaser" aria-hidden="true">Романы, повести, рассказы и&nbsp;одна поваренная книга</span>
           </span>
           <span class="caption">Книги</span>
         </a>
         <a class="tile" href="#arts">
           <span class="cover" data-drift="0.026">
-            <span class="crop"><img src="assets/images/arts.jpg" alt="Завиток и гриф скрипки" loading="lazy"></span>
+            <span class="crop"><img data-load="assets/images/arts.jpg" alt="Завиток и гриф скрипки" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="assets/images/arts.jpg" alt="Завиток и гриф скрипки" loading="lazy"></noscript></span>
             <span class="teaser" aria-hidden="true">Скрипка и&nbsp;фортепиано</span>
           </span>
           <span class="caption">Музыка</span>
         </a>
         <a class="tile" href="#arts/painting">
           <span class="cover" data-drift="0.04">
-            <span class="crop"><img src="assets/images/palette.jpg" alt="Кисти в стеклянной банке" loading="lazy"></span>
+            <span class="crop"><img data-load="assets/images/palette.jpg" alt="Кисти в стеклянной банке" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="assets/images/palette.jpg" alt="Кисти в стеклянной банке" loading="lazy"></noscript></span>
             <span class="teaser" aria-hidden="true">Контролируемый вандализм</span>
           </span>
           <span class="caption">Живопись</span>
@@ -113,7 +119,7 @@
       <div class="home-closing">
         <a class="tile charity-tile" href="#charity">
           <span class="cover" data-drift="0.03">
-            <span class="crop"><img src="assets/images/letter.jpg" alt="Письмо и конверт на столе" loading="lazy"></span>
+            <span class="crop"><img data-load="assets/images/letter.jpg" alt="Письмо и конверт на столе" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="assets/images/letter.jpg" alt="Письмо и конверт на столе" loading="lazy"></noscript></span>
             <span class="teaser" aria-hidden="true">Письма и&nbsp;донорство</span>
           </span>
           <span class="caption">Благотворительность</span>

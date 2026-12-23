@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="12" fill="#f8f5ed"/>
-  <g fill="#191917" fill-rule="evenodd">
+  <g fill="#139bc6" fill-rule="evenodd">
     <path d="M21 12C44 12 44 52 20 52C-3 52 -3 12 21 12ZM20 15C6 15 8 49 21 49C35 49 33 15 20 15Z"/>
     <path d="M54 12H57L53 45Q52 49 58 49V51H40L41 49Q46 49 46.5 45L47.3 39H38L33 46Q31 49 36 49L35 51H22V49Q26 49 30 44ZM40 36H47.7L49.4 23Z"/>
   </g>
